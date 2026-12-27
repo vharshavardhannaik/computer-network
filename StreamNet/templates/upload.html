@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Upload Video{% endblock %}
+
+{% block content %}
+<section class="container section page-header">
+  <div>
+    <h1>Upload Video</h1>
+    <p class="section-subtitle">
+      Supported formats: {{ allowed_extensions|join(', ')|upper }} &bull; Maximum size: {{ max_size_label }}
+    </p>
+  </div>
+</section>
+
+<section class="container section" style="padding-top: 0;">
+  <div class="upload-layout">
+    <form
+      id="uploadForm"
+      action="{{ url_for('upload_page') }}"
+      method="post"
+      enctype="multipart/form-data"
+      class="card form-card"
+      data-max-bytes="524288000"
+    >
+      <div id="uploadMessage" class="alert hidden" role="status"></div>
+
+      <div class="form-group">
+        <label for="title">Video Title <span class="required">*</span></label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          maxlength="120"
+          required
+          placeholder="e.g., Computer Networks Lab Demo"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          name="description"
+          rows="4"
+          placeholder="Add a short description about what this video covers..."
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          {% for cat in all_categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <input type="hidden" id="duration" name="duration" value="N/A" />
+
+      <div class="form-group">
+        <label for="videoFile">Video File <span class="required">*</span></label>
+        <label class="dropzone" id="dropzone" for="videoFile">
+          <input
+            type="file"
+            id="videoFile"
+            name="video"
+            accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime"
+            required
+          />
+          <div class="dropzone-icon">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 16V4M12 4L7 9M12 4L17 9" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p class="dropzone-title" id="fileLabel">Click to select a video or drag &amp; drop here</p>
+          <p class="dropzone-hint" id="fileMeta">MP4, WebM, or MOV &bull; Browser playback depends on codec support</p>
+        </label>
+      </div>
+
+      <div id="progressWrapper" class="progress-wrapper hidden">
+        <div class="progress-header">
+          <span id="progressStatus">Uploading to StreamNet server...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="uploadBtn" class="btn btn-primary">Upload &amp; Publish</button>
+        <a href="{{ url_for('explore') }}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+
+    <aside class="card info-card">
+      <h3>How Upload Works</h3>
+      <ul class="check-list">
+        <li>The browser sends the video over <strong>HTTP POST</strong> (<code>multipart/form-data</code>) on top of TCP.</li>
+        <li>Flask validates the file extension, size, and sanitizes the filename against path traversal.</li>
+        <li>The video is saved inside <code>uploads/</code> and metadata is stored in <strong>SQLite</strong>.</li>
+        <li>A lightweight SVG thumbnail is generated automatically so no external tools are required.</li>
+        <li>Once uploaded, the video is instantly streamable via <code>/stream/&lt;id&gt;</code>.</li>
+      </ul>
+      <div class="tip-box">
+        <strong>Tip:</strong> For best cross-browser compatibility (Chrome, Edge, Safari, mobile), use <strong>MP4 (H.264/AAC)</strong> or <strong>WebM</strong>.
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

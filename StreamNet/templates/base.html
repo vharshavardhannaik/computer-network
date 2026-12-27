@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}StreamNet{% endblock %} – Real-Time Video Streaming Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand" aria-label="StreamNet Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <path d="M8 5.5L19 12L8 18.5V5.5Z" fill="currentColor" />
+          </svg>
+        </span>
+        <span class="brand-text">Stream<span>Net</span></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('explore') }}" class="nav-link {% if request.endpoint == 'explore' %}active{% endif %}">Explore</a>
+        <a href="{{ url_for('upload_page') }}" class="nav-link {% if request.endpoint == 'upload_page' %}active{% endif %}">Upload</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+      </nav>
+
+      <form action="{{ url_for('explore') }}" method="get" class="nav-search" role="search">
+        <input
+          type="search"
+          name="q"
+          placeholder="Search videos..."
+          value="{{ request.args.get('q', '') }}"
+          aria-label="Search videos"
+        />
+        <button type="submit" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if not_found %}
+      <section class="container empty-state" style="margin-top: 4rem;">
+        <div class="empty-icon">404</div>
+        <h2>Page or Video Not Found</h2>
+        <p>The page or video you requested does not exist on this StreamNet server.</p>
+        <div class="hero-actions" style="justify-content: center;">
+          <a href="{{ url_for('index') }}" class="btn btn-primary">Back to Home</a>
+          <a href="{{ url_for('explore') }}" class="btn btn-secondary">Explore Library</a>
+        </div>
+      </section>
+    {% else %}
+      {% block content %}{% endblock %}
+    {% endif %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Stream<span>Net</span></span>
+        <p>On-demand video streaming over HTTP/1.1 &amp; TCP using HTTP Range Requests.</p>
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('explore') }}">Explore</a>
+        <a href="{{ url_for('upload_page') }}">Upload</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      </div>
+      <div class="footer-meta">
+        <span>&copy; {{ current_year }} StreamNet &bull; Computer Networks Project</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

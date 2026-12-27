@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-content">
+      <span class="pill-badge">HTTP Range Streaming &bull; TCP &bull; Local Wi-Fi</span>
+      <h1>Stream Smarter on <span class="gradient-text">StreamNet</span></h1>
+      <p>
+        A modern, self-hosted video streaming platform built with Flask, SQLite, and
+        HTML5. Upload videos, seek instantly with HTTP 206 Partial Content, and stream
+        across devices on the same Wi-Fi network.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('explore') }}" class="btn btn-primary">Explore Videos</a>
+        <a href="{{ url_for('upload_page') }}" class="btn btn-secondary">Upload a Video</a>
+      </div>
+      <form action="{{ url_for('explore') }}" method="get" class="hero-search">
+        <input type="search" name="q" placeholder="Search titles or descriptions..." aria-label="Search videos" />
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+    </div>
+
+    <div class="hero-metrics">
+      <div class="metric-chip">
+        <span class="metric-label">Videos Hosted</span>
+        <span class="metric-value">{{ stats.total_videos }}</span>
+      </div>
+      <div class="metric-chip">
+        <span class="metric-label">Stream Requests</span>
+        <span class="metric-value">{{ stats.total_streaming_requests }}</span>
+      </div>
+      <div class="metric-chip">
+        <span class="metric-label">Data Streamed</span>
+        <span class="metric-value">{{ format_bytes(stats.total_bytes_transferred) }}</span>
+      </div>
+      <div class="metric-chip">
+        <span class="metric-label">206 Range Hits</span>
+        <span class="metric-value">{{ stats.range_206_count }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-header">
+    <div>
+      <h2>Featured Videos</h2>
+      <p class="section-subtitle">Highlights ready for instant progressive streaming</p>
+    </div>
+    <a href="{{ url_for('explore') }}" class="text-link">View all &rarr;</a>
+  </div>
+
+  {% if featured_videos %}
+    <div class="video-grid featured-grid">
+      {% for video in featured_videos %}
+        <a href="{{ video.player_url }}" class="video-card featured-card">
+          <div class="thumb-wrap">
+            {% if video.thumbnail_url %}
+              <img src="{{ video.thumbnail_url }}" alt="{{ video.title }}" loading="lazy" />
+            {% endif %}
+            <span class="play-overlay" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                <path d="M8 5.5L19 12L8 18.5V5.5Z" />
+              </svg>
+            </span>
+            <span class="duration-badge">{{ video.duration }}</span>
+          </div>
+          <div class="video-info">
+            <span class="category-tag">{{ video.category }}</span>
+            <h3>{{ video.title }}</h3>
+            <p class="video-meta">
+              <span>{{ video.upload_date_formatted }}</span>
+              <span>&bull;</span>
+              <span>{{ video.file_size_formatted }}</span>
+            </p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="5" width="18" height="14" rx="3" />
+          <path d="M10 9.5L15 12L10 14.5V9.5Z" fill="currentColor" stroke="none" />
+        </svg>
+      </div>
+      <h3>Your StreamNet library is empty</h3>
+      <p>Upload your first MP4, WebM, or MOV video to test HTTP 206 progressive streaming.</p>
+      <a href="{{ url_for('upload_page') }}" class="btn btn-primary">Upload First Video</a>
+    </div>
+  {% endif %}
+</section>
+
+{% if recent_videos %}
+<section class="container section">
+  <div class="section-header">
+    <div>
+      <h2>Recently Uploaded</h2>
+      <p class="section-subtitle">Latest videos added to your server</p>
+    </div>
+    <a href="{{ url_for('explore', sort='newest') }}" class="text-link">Browse library &rarr;</a>
+  </div>
+
+  <div class="video-grid">
+    {% for video in recent_videos %}
+      <a href="{{ video.player_url }}" class="video-card">
+        <div class="thumb-wrap">
+          {% if video.thumbnail_url %}
+            <img src="{{ video.thumbnail_url }}" alt="{{ video.title }}" loading="lazy" />
+          {% endif %}
+          <span class="play-overlay" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M8 5.5L19 12L8 18.5V5.5Z" />
+            </svg>
+          </span>
+          <span class="duration-badge">{{ video.duration }}</span>
+        </div>
+        <div class="video-info">
+          <span class="category-tag">{{ video.category }}</span>
+          <h3>{{ video.title }}</h3>
+          <p class="video-meta">
+            <span>{{ video.upload_date_formatted }}</span>
+            <span>&bull;</span>
+            <span>{{ video.file_size_formatted }}</span>
+          </p>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

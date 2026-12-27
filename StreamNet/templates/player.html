@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ video.title }}{% endblock %}
+
+{% block content %}
+<section class="container section">
+  <div class="player-layout">
+    <div class="player-main">
+      <div class="video-shell">
+        {% if file_exists %}
+          <video
+            id="streamPlayer"
+            controls
+            preload="metadata"
+            playsinline
+            poster="{{ video.thumbnail_url }}"
+          >
+            <source src="{{ video.stream_url }}" />
+            Your browser does not support HTML5 video playback.
+          </video>
+        {% else %}
+          <div class="missing-video">
+            <h3>Video file missing on server</h3>
+            <p>The metadata exists in SQLite, but the uploaded file could not be found in <code>uploads/</code>.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if file_exists %}
+      <div class="player-toolbar">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-sm btn-secondary" id="seekBackBtn">&laquo; -10s</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="seekFwdBtn">+10s &raquo;</button>
+          <button type="button" class="btn btn-sm btn-secondary" id="muteBtn">Mute / Unmute</button>
+        </div>
+        <div class="toolbar-group">
+          <label for="speedSelect" class="speed-label">Speed</label>
+          <select id="speedSelect" class="speed-select">
+            <option value="0.5">0.5x</option>
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-primary" id="fullscreenBtn">Fullscreen</button>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card player-meta-card">
+        <div class="meta-top">
+          <span class="category-tag">{{ video.category }}</span>
+          <span class="pill-subtle">HTTP 206 Range Streaming</span>
+        </div>
+        <h1>{{ video.title }}</h1>
+        <p class="video-description">
+          {{ video.description if video.description else 'No description provided for this video.' }}
+        </p>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Uploaded</span>
+            <span class="info-value">{{ video.upload_date_formatted }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">File Size</span>
+            <span class="info-value">{{ video.file_size_formatted }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Duration</span>
+            <span class="info-value">{{ video.duration }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Stream Endpoint</span>
+            <span class="info-value"><code>{{ video.stream_url }}</code></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="player-sidebar">
+      <h3>Related Videos</h3>
+      {% if related_videos %}
+        <div class="related-list">
+          {% for item in related_videos %}
+            <a href="{{ item.player_url }}" class="related-card">
+              <div class="related-thumb">
+                {% if item.thumbnail_url %}
+                  <img src="{{ item.thumbnail_url }}" alt="{{ item.title }}" loading="lazy" />
+                {% endif %}
+                <span class="duration-badge small">{{ item.duration }}</span>
+              </div>
+              <div class="related-info">
+                <h4>{{ item.title }}</h4>
+                <p>{{ item.category }} &bull; {{ item.file_size_formatted }}</p>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="card sidebar-empty">
+          <p>No other videos uploaded yet.</p>
+          <a href="{{ url_for('upload_page') }}" class="btn btn-sm btn-primary">Upload More</a>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

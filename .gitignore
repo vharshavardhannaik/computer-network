@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Uploaded video binaries (keep folder structure via .gitkeep)
+StreamNet/uploads/*
+!StreamNet/uploads/.gitkeep
+
+# Generated thumbnails (keep folder structure via .gitkeep)
+StreamNet/static/thumbnails/*
+!StreamNet/static/thumbnails/.gitkeep
+
+# Local SQLite database (auto-created by app.py on startup)
+StreamNet/database/*.db
+StreamNet/database/*.db-journal
+StreamNet/database/*.db-wal
+!StreamNet/database/.gitkeep
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

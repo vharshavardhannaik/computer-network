@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Explore{% endblock %}
+
+{% block content %}
+<section class="container section page-header">
+  <div>
+    <h1>Explore Library</h1>
+    <p class="section-subtitle">Browse, search, and filter all videos stored on StreamNet.</p>
+  </div>
+  <a href="{{ url_for('upload_page') }}" class="btn btn-primary">+ Upload Video</a>
+</section>
+
+<section class="container">
+  <form action="{{ url_for('explore') }}" method="get" class="filter-bar">
+    <div class="filter-group grow">
+      <label for="q">Search</label>
+      <input
+        id="q"
+        type="search"
+        name="q"
+        placeholder="Search by video title or description..."
+        value="{{ search }}"
+      />
+    </div>
+
+    <div class="filter-group">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="All" {% if selected_category == 'All' %}selected{% endif %}>All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {% if selected_category.lower() == cat.lower() %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">Apply</button>
+      {% if search or selected_category != 'All' or selected_sort != 'newest' %}
+        <a href="{{ url_for('explore') }}" class="btn btn-secondary">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+<section class="container section">
+  {% if videos %}
+    <p class="result-count">Showing <strong>{{ videos|length }}</strong> video{{ '' if videos|length == 1 else 's' }}.</p>
+    <div class="video-grid">
+      {% for video in videos %}
+        <a href="{{ video.player_url }}" class="video-card">
+          <div class="thumb-wrap">
+            {% if video.thumbnail_url %}
+              <img src="{{ video.thumbnail_url }}" alt="{{ video.title }}" loading="lazy" />
+            {% endif %}
+            <span class="play-overlay" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M8 5.5L19 12L8 18.5V5.5Z" />
+              </svg>
+            </span>
+            <span class="duration-badge">{{ video.duration }}</span>
+          </div>
+          <div class="video-info">
+            <span class="category-tag">{{ video.category }}</span>
+            <h3>{{ video.title }}</h3>
+            <p class="video-meta">
+              <span>{{ video.upload_date_formatted }}</span>
+              <span>&bull;</span>
+              <span>{{ video.file_size_formatted }}</span>
+            </p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+      </div>
+      <h2>No Videos Found</h2>
+      {% if search or selected_category != 'All' %}
+        <p>No videos matched your current search or category filter. Try clearing the filters.</p>
+        <a href="{{ url_for('explore') }}" class="btn btn-secondary">Clear Filters</a>
+      {% else %}
+        <p>No videos have been uploaded yet. Upload your first video to start streaming!</p>
+        <a href="{{ url_for('upload_page') }}" class="btn btn-primary">Upload a Video</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

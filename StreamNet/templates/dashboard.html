@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="container section page-header">
+  <div>
+    <h1>Network &amp; Streaming Dashboard</h1>
+    <p class="section-subtitle">
+      Live statistics calculated from real SQLite events logged by Flask (no simulated metrics).
+    </p>
+  </div>
+  <button type="button" id="refreshStatsBtn" class="btn btn-secondary">Refresh Stats</button>
+</section>
+
+<section class="container stats-grid">
+  <div class="card stat-card">
+    <span class="stat-label">Total Uploaded Videos</span>
+    <span class="stat-value" id="statTotalVideos">{{ stats.total_videos }}</span>
+    <span class="stat-hint">Storage used: <span id="statStorage">{{ format_bytes(stats.total_storage_bytes) }}</span></span>
+  </div>
+
+  <div class="card stat-card">
+    <span class="stat-label">Total Streaming Requests</span>
+    <span class="stat-value" id="statRequests">{{ stats.total_streaming_requests }}</span>
+    <span class="stat-hint">
+      206 Partial: <span id="stat206">{{ stats.range_206_count }}</span> &bull;
+      200 Full: <span id="stat200">{{ stats.full_200_count }}</span> &bull;
+      416 Invalid: <span id="stat416">{{ stats.invalid_416_count }}</span>
+    </span>
+  </div>
+
+  <div class="card stat-card">
+    <span class="stat-label">Total Data Transferred</span>
+    <span class="stat-value" id="statBytes">{{ format_bytes(stats.total_bytes_transferred) }}</span>
+    <span class="stat-hint">Sum of <code>Content-Length</code> sent by <code>/stream/&lt;id&gt;</code></span>
+  </div>
+
+  <div class="card stat-card">
+    <span class="stat-label">Active Playback Sessions*</span>
+    <span class="stat-value" id="statActive">{{ stats.active_sessions }}</span>
+    <span class="stat-hint">
+      *Estimated distinct <code>(client IP, video)</code> pairs in the last {{ stats.active_session_window_minutes }} min
+    </span>
+  </div>
+</section>
+
+<section class="container section dashboard-grid">
+  <div class="card">
+    <h2>Local Network &amp; Wi-Fi Access</h2>
+    <p class="muted">
+      Flask is bound to <code>0.0.0.0:{{ server_port }}</code> with threading enabled so multiple devices on the same Wi-Fi network can stream simultaneously.
+    </p>
+    <div class="network-box">
+      <div class="network-row">
+        <span class="info-label">Server LAN IP</span>
+        <span class="info-value"><code>{{ local_ip }}</code></span>
+      </div>
+      <div class="network-row">
+        <span class="info-label">Port</span>
+        <span class="info-value"><code>{{ server_port }}</code></span>
+      </div>
+      <div class="network-row">
+        <span class="info-label">Wi-Fi Access URL</span>
+        <span class="info-value"><a href="{{ network_url }}" class="text-link"><code>{{ network_url }}</code></a></span>
+      </div>
+      <div class="network-row">
+        <span class="info-label">Transport Protocol</span>
+        <span class="info-value">HTTP/1.1 over <strong>TCP</strong></span>
+      </div>
+      <div class="network-row">
+        <span class="info-label">Avg. Setup Response Time*</span>
+        <span class="info-value"><span id="statResponseMs">{{ stats.avg_response_time_ms }}</span> ms</span>
+      </div>
+    </div>
+    <div class="tip-box">
+      <strong>How to connect from a second device:</strong> Connect your phone or another laptop to the <strong>same Wi-Fi network</strong>, open a browser, and visit <code>{{ network_url }}</code>. If blocked, allow Python / port <code>{{ server_port }}</code> through Windows Defender Firewall.
+    </div>
+    <p class="footnote">
+      *Response time is the approximate server-side time to validate and prepare the HTTP streaming header before chunk transmission starts. HTTP runs on TCP for reliable, ordered byte delivery (not UDP live broadcasting).
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Recently Uploaded Videos</h2>
+    {% if recent_videos %}
+      <div class="compact-list">
+        {% for video in recent_videos %}
+          <a href="{{ video.player_url }}" class="compact-row">
+            <div>
+              <strong>{{ video.title }}</strong>
+              <div class="muted small">{{ video.category }} &bull; {{ video.upload_date_formatted }}</div>
+            </div>
+            <span class="pill-subtle">{{ video.file_size_formatted }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No videos uploaded yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="container section" style="padding-top: 0;">
+  <div class="card">
+    <h2>Recent Streaming &amp; Upload Events</h2>
+    {% if stats.recent_events %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Time (UTC)</th>
+              <th>Event</th>
+              <th>Video</th>
+              <th>Client IP</th>
+              <th>Bytes Sent</th>
+              <th>Setup Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ev in stats.recent_events %}
+              <tr>
+                <td>{{ format_datetime(ev.timestamp) }}</td>
+                <td>
+                  <span class="event-badge event-{{ ev.event_type }}">{{ ev.event_type }}</span>
+                </td>
+                <td>{{ ev.video_title }}</td>
+                <td><code>{{ ev.client_ip }}</code></td>
+                <td>{{ format_bytes(ev.bytes_sent) }}</td>
+                <td>{{ ev.response_time_ms }} ms</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No streaming events logged yet. Upload and play a video to see real HTTP 206 logs here.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
